@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050506;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #f1f5f9;
+            user-select: none;
+        }
+
+        #auth-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            background: #0c0c0e; 
+            border: 1px solid #bf953f; 
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .logo-prompt {
+            color: #bf953f; 
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .password-display-box {
+            background: #000;
+            border: 1px solid #bf953f;
+            color: #fff;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            text-align: center;
+            min-height: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .btn-decrypt {
+            background: #bf953f;
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            border-radius: 4px;
+            width: 100%;
+            font-family: 'Orbitron';
+            transition: 0.2s;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .btn-decrypt:hover {
+            background: #fff;
+            box-shadow: 0 0 15px #bf953f;
+        }
+
+        .status-msg {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .jdp-keyboard-container {
+            background: #0c0c0e;
+            border: 1px solid #bf953f;
+            border-radius: 8px;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 0 25px rgba(191, 149, 63, 0.2);
+            position: absolute;
+            bottom: 20px;
+            max-width: 450px;
+            width: 90%;
+            z-index: 20;
+        }
+
+        .jdp-keyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+        }
+
+        @media (max-width: 500px) {
+            .jdp-keyboard-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .jdp-key {
+            background: #141416;
+            border: 1px solid #1e293b;
+            color: #fff;
+            padding: 10px 2px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            user-select: none;
+            font-family: monospace;
+        }
+
+        .jdp-key:active {
+            background: #bf953f;
+            color: #000;
+        }
+
+        .jdp-keyboard-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            margin-top: 5px;
+        }
+
+        .jdp-key-ctrl {
+            background: #1e293b;
+            color: #bf953f;
+            border: 1px solid #bf953f;
+            padding: 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .jdp-key-ctrl.confirm {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border-color: #22c55e;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-container">
+        <div class="logo-prompt">COMANDO CENTRAL JDP</div>
+        <div class="password-display-box" id="pwd-display" onclick="abrirTeclado()">CLIQUE PARA INSERIR CHAVE</div>
+        <button class="btn-decrypt" onclick="tentarDescriptografar()">Acessar</button>
+        <div class="status-msg" id="status-text">Aguardando autorização...</div>
+    </div>
+
+    <div class="jdp-keyboard-container" id="jdp-keyboard">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+            <span style="color: #bf953f; font-size: 0.7rem; font-weight: bold; letter-spacing: 1px;">TECLADO ISOLADO JDP v38.0</span>
+            <span style="color: #64748b; font-size: 0.65rem;">BUFFER SEGURO</span>
+        </div>
+        <div class="jdp-keyboard-grid" id="jdp-keyboard-grid"></div>
+        <div class="jdp-keyboard-controls">
+            <div class="jdp-key-ctrl" onclick="apagarUltimoCaractere()">← Voltar</div>
+            <div class="jdp-key-ctrl" onclick="misturarTeclado()">🔀 Shuffle</div>
+            <div class="jdp-key-ctrl confirm" onclick="confirmarSenhaTeclado()">✓ Fechar</div>
+        </div>
+    </div>
+
+    <script>
+        const nomeManifestAlvo = "manifest.json";
+        
+        const ZW_START = "\u200B"; 
+        const ZW_END = "\u200F";   
+        const ZW_0 = "\u200C";     
+        const ZW_1 = "\u200D";     
+
+        const CARACTERES_TECLADO = [
+            'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z',
+            'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z',
+            '0','1','2','3','4','5','6','7','8','9','!','@','#','$','%','&','*'
+        ];
+
+        let senhaInserida = [];
+        let payloadInvisivelZWC = "";
+
+        // FORÇA A DECODIFICAÇÃO EM UTF-8 DIRETO DOS BYTES BRUTOS DO ARQUIVO MANIFEST
+        async function carregarManifest() {
+            try {
+                const resposta = await fetch(nomeManifestAlvo);
+                if (!resposta.ok) throw new Error();
+
+                // Obtém o arquivo como ArrayBuffer (dados binários crus)
+                const arrayBuffer = await resposta.arrayBuffer();
+                
+                // Decodifica forçadamente em UTF-8 para garantir integridade dos caracteres de largura zero
+                const textoCompleto = new TextDecoder("utf-8").decode(new Uint8Array(arrayBuffer));
+                
+                // Converte em objeto JSON
+                const manifest = JSON.parse(textoCompleto);
+                const nameProperty = manifest.name;
+
+                const idxInicio = nameProperty.indexOf(ZW_START);
+                const idxFim = nameProperty.indexOf(ZW_END);
+
+                if (idxInicio !== -1 && idxFim !== -1) {
+                    payloadInvisivelZWC = nameProperty.substring(idxInicio + ZW_START.length, idxFim);
+                    document.getElementById('auth-container').style.display = 'flex';
+                    document.getElementById('status-text').innerText = "Sinal estabelecido. Insira a chave.";
+                } else {
+                    document.getElementById('status-text').innerText = "Sinal corrompido ou ausente.";
+                    document.getElementById('status-text').style.color = "#ef4444";
+                }
+            } catch (e) {
+                console.log("Acesso negado.");
+            }
+        }
+
+        function abrirTeclado() {
+            document.getElementById('jdp-keyboard').style.display = 'flex';
+            misturarTeclado();
+        }
+
+        function misturarTeclado() {
+            const grid = document.getElementById('jdp-keyboard-grid');
+            grid.innerHTML = '';
+            let embaralhado = [...CARACTERES_TECLADO];
+            for (let i = embaralhado.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [embaralhado[i], embaralhado[j]] = [embaralhado[j], embaralhado[i]];
+            }
+            embaralhado.forEach(char => {
+                const btn = document.createElement('div');
+                btn.className = 'jdp-key';
+                btn.innerText = char;
+                btn.onclick = () => {
+                    senhaInserida.push(char);
+                    atualizarDisplaySenha();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function apagarUltimoCaractere() {
+            senhaInserida.pop();
+            atualizarDisplaySenha();
+        }
+
+        function atualizarDisplaySenha() {
+            const display = document.getElementById('pwd-display');
+            if (senhaInserida.length === 0) {
+                display.innerText = "CLIQUE PARA INSERIR CHAVE";
+            } else {
+                display.innerText = "● ".repeat(senhaInserida.length).trim();
+            }
+        }
+
+        function confirmarSenhaTeclado() {
+            document.getElementById('jdp-keyboard').style.display = 'none';
+        }
+
+        function zeroFillArray(arr) {
+            if (arr) {
+                for (let i = 0; i < arr.length; i++) arr[i] = '\0';
+            }
+        }
+
+        function zwcToBinary(zwcStr) {
+            let bin = "";
+            for (let i = 0; i < zwcStr.length; i++) {
+                if (zwcStr[i] === ZW_0) bin += '0';
+                else if (zwcStr[i] === ZW_1) bin += '1';
+            }
+            return bin;
+        }
+
+        function binaryStringToBytes(binStr) {
+            const len = binStr.length;
+            const bytes = new Uint8Array(len / 8);
+            for (let i = 0; i < len; i += 8) {
+                bytes[i / 8] = parseInt(binStr.substring(i, i + 8), 2);
+            }
+            return bytes;
+        }
+
+        async function derivarChave(senhaString, salt) {
+            const encoder = new TextEncoder();
+            const senhaBytes = encoder.encode(senhaString);
+            const importChave = await window.crypto.subtle.importKey(
+                "raw", senhaBytes, { name: "PBKDF2" }, false, ["deriveKey"]
+            );
+            return await window.crypto.subtle.deriveKey(
+                { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+                importChave,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["decrypt"]
+            );
+        }
+
+        async function tentarDescriptografar() {
+            const statusLabel = document.getElementById('status-text');
+            if (senhaInserida.length === 0) return;
+
+            statusLabel.innerText = "Descriptografando...";
+            statusLabel.style.color = "#bf953f";
+
+            try {
+                const binString = zwcToBinary(payloadInvisivelZWC);
+                const pacoteCriptografado = binaryStringToBytes(binString);
+
+                const salt = pacoteCriptografado.subarray(0, 16);
+                const iv = pacoteCriptografado.subarray(16, 28);
+                const ciphertext = pacoteCriptografado.subarray(28);
+
+                const senhaString = senhaInserida.join('');
+                const chaveDerivada = await derivarChave(senhaString, salt);
+
+                const decryptedBuffer = await window.crypto.subtle.decrypt(
+                    { name: "AES-GCM", iv: iv },
+                    chaveDerivada,
+                    ciphertext
+                );
+
+                const bytesDescriptografados = new Uint8Array(decryptedBuffer);
+                const textoDecodificadoParcial = new TextDecoder().decode(bytesDescriptografados.subarray(0, 50));
+                
+                if (textoDecodificadoParcial.startsWith("JDP_CORE|||")) {
+                    const tamanhoCabecalho = new TextEncoder().encode("JDP_CORE|||").length;
+                    const bytesHtmlReal = bytesDescriptografados.subarray(tamanhoCabecalho);
+                    const htmlReal = new TextDecoder().decode(bytesHtmlReal);
+
+                    zeroFillArray(senhaInserida);
+                    senhaInserida = [];
+                    atualizarDisplaySenha();
+
+                    document.open();
+                    document.write(htmlReal);
+                    document.close();
+                } else {
+                    throw new Error();
+                }
+
+            } catch (err) {
+                statusLabel.innerText = "CHAVE INCORRETA. ACESSO NEGADO.";
+                statusLabel.style.color = "#ef4444";
+                zeroFillArray(senhaInserida);
+                senhaInserida = [];
+                atualizarDisplaySenha();
+            }
+        }
+
+        window.onload = carregarManifest;
+    </script>
+</body>
+</html>
